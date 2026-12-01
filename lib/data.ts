@@ -17,7 +17,7 @@ export async function loadDashboardData(): Promise<{
   const sb = getServerSupabase();
   if (!sb) {
     return {
-      data: { ...defaultData, source: "default", sourceError: "Supabase no configurado (faltan NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)" },
+      data: { ...defaultData, source: "default", sourceError: "Supabase no configurado (faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)" },
       source: "default",
     };
   }

@@ -7,8 +7,14 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * fall back to the bundled default dataset (the no-DB seed/dev story).
  */
 export function getServerSupabase(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // SUPABASE_URL (sin prefijo público) tiene prioridad; NEXT_PUBLIC_SUPABASE_URL queda
+  // como alternativa. Se recortan espacios/saltos de línea y "/" o "/rest/v1" finales,
+  // que provocan "Invalid path specified in request URL".
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "")
+    .trim()
+    .replace(/\/rest\/v1\/?$/, "")
+    .replace(/\/+$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
   return createClient(url, key, { auth: { persistSession: false } });
 }
