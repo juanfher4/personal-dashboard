@@ -33,7 +33,7 @@ export default async function LoginPage({
       >
         <div className="brand" style={{ marginBottom: "2px" }}>
           <span className="dot"></span>
-          <span className="crumb">D.A.V.I.D</span>
+          <span className="crumb">juanfher</span>
         </div>
 
         <div

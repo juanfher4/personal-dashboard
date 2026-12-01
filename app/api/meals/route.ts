@@ -34,9 +34,13 @@ export async function POST(req: Request) {
     if (action === "create") {
       const day = todayInTz();
       const sort_order = await nextMealOrder(sb, day);
+      const meal_type =
+        typeof body.meal_type === "string" && body.meal_type.trim()
+          ? body.meal_type.trim().slice(0, 40)
+          : "Extra";
       const { data, error } = await sb
         .from("meals")
-        .insert({ meal_type: "Extra", name: "", kcal: 0, sort_order, logged_on: day })
+        .insert({ meal_type, name: "", kcal: 0, sort_order, logged_on: day })
         .select()
         .single();
       if (error) throw new Error(error.message);

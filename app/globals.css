@@ -1080,6 +1080,8 @@
     flex: 1 1 auto;
     min-height: 0;
     grid-auto-rows: auto;
+  }
+  .app .grid-personal{
     grid-template-rows: 1fr 1fr 0.72fr;
     grid-template-areas:
       "cal cal cal cal tasks tasks tasks tasks nutr nutr nutr nutr"

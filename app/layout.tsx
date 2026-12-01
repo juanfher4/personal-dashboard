@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./juanfher.css";
 
 export const metadata: Metadata = {
-  title: "D.A.V.I.D · Dashboard",
-  description: "D.A.V.I.D — single-screen personal dashboard",
+  title: "juanfher · Dashboard",
+  description: "juanfher — panel personal y de 2º DAM",
 };
 
 export default function RootLayout({

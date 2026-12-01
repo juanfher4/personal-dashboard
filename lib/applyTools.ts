@@ -120,7 +120,7 @@ export async function applyTool(
       const c = Number(input.carbs_g ?? 0);
       const f = Number(input.fat_g ?? 0);
       if (p || c || f) await addMacros(sb, day, { protein_g: p, carbs_g: c, fat_g: f });
-      return `comida registrada: ${input.name} (${input.kcal} kcal)`;
+      return `comida registrada: ${input.name}`;
     }
 
     case "set_macros": {

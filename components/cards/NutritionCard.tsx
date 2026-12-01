@@ -1,8 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { MealRow, NutritionLogRow, NutritionRow } from "@/lib/types";
-import { fmtInt } from "@/lib/format";
+import { useEffect, useState } from "react";
+import type { MealRow } from "@/lib/types";
+
+// Diario de comidas SIN calorías: solo qué se come y en qué momento del día, para
+// poder analizar la dieta al cabo de un mes (botón "Exportar 30 días").
+
+const MEAL_TYPES = ["Desayuno", "Media mañana", "Comida", "Merienda", "Cena", "Picoteo", "Bebida"];
+
+/** Tipo de comida sugerido según la hora actual. */
+function suggestedType(d = new Date()): string {
+  const h = d.getHours();
+  if (h < 11) return "Desayuno";
+  if (h < 13) return "Media mañana";
+  if (h < 17) return "Comida";
+  if (h < 20) return "Merienda";
+  return "Cena";
+}
 
 const postMeal = (body: Record<string, unknown>) =>
   fetch("/api/meals", {
@@ -13,11 +27,10 @@ const postMeal = (body: Record<string, unknown>) =>
 
 interface Props {
   initialMeals: MealRow[];
-  nutrition: NutritionRow;
-  log: NutritionLogRow;
+  daysLogged30: number;
 }
 
-export default function NutritionCard({ initialMeals, nutrition: n, log }: Props) {
+export default function NutritionCard({ initialMeals, daysLogged30 }: Props) {
   const [meals, setMeals] = useState<MealRow[]>(
     [...initialMeals].sort((a, b) => a.sort_order - b.sort_order)
   );
@@ -30,31 +43,19 @@ export default function NutritionCard({ initialMeals, nutrition: n, log }: Props
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incomingIds]);
 
-  const consumed = useMemo(
-    () => meals.reduce((sum, m) => sum + (m.kcal || 0), 0),
-    [meals]
-  );
-  const logged = meals.filter((m) => m.name.trim() || m.kcal).length;
-  const remaining = Math.max(0, n.kcal_goal - consumed);
-
-  // macro bar widths (share of the calorie goal) + per-macro fills (vs goal)
-  const pct = (v: number) => `${Math.min(100, (v / n.kcal_goal) * 100).toFixed(1)}%`;
-  const segP = pct(log.protein_g * 4);
-  const segC = pct(log.carbs_g * 4);
-  const segF = pct(log.fat_g * 9);
-  const fill = (v: number, g: number) => `${Math.min(100, (v / g) * 100).toFixed(0)}%`;
+  const logged = meals.filter((m) => m.name.trim()).length;
 
   const patch = (id: string, fields: Partial<MealRow>) => {
     setMeals((cur) => cur.map((m) => (m.id === id ? { ...m, ...fields } : m)));
   };
-
   const persist = (id: string, fields: Partial<MealRow>) => {
     postMeal({ action: "update", id, fields }).catch(() => {});
   };
 
   const addMeal = async () => {
+    const meal_type = suggestedType();
     try {
-      const res = await postMeal({ action: "create" });
+      const res = await postMeal({ action: "create", meal_type });
       const json = await res.json();
       if (res.ok && json?.meal) {
         setMeals((cur) => [...cur, json.meal as MealRow]);
@@ -66,10 +67,8 @@ export default function NutritionCard({ initialMeals, nutrition: n, log }: Props
     // No DB (or request failed): keep the logger usable in-memory.
     const sort_order = (meals[meals.length - 1]?.sort_order ?? 0) + 1;
     const id =
-      typeof crypto !== "undefined" && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `local-${Date.now()}`;
-    setMeals((cur) => [...cur, { id, meal_type: "Extra", name: "", kcal: 0, sort_order }]);
+      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `local-${Date.now()}`;
+    setMeals((cur) => [...cur, { id, meal_type, name: "", kcal: 0, sort_order }]);
   };
 
   const delMeal = (id: string) => {
@@ -85,143 +84,72 @@ export default function NutritionCard({ initialMeals, nutrition: n, log }: Props
     >
       <div className="card-head">
         <div className="card-title">
-          <span className="pill"></span> Nutrición <span className="num">· hoy</span>
+          <span className="pill"></span> Comidas <span className="num">· diario</span>
         </div>
         <div className="card-actions">
-          <span>
-            OBJETIVO · <b style={{ color: "var(--fg)" }}>{fmtInt(n.kcal_goal)}</b> kcal
+          <span title="Días con al menos una comida apuntada en los últimos 30">
+            REGISTRO · <b style={{ color: "var(--fg)" }}>{daysLogged30}</b>/30 días
           </span>
         </div>
       </div>
 
-      <div className="nutri-grid">
-        <div className="nutri-left">
-          <div className="nutri-cal">
-            <span className="nc-big">{fmtInt(consumed)}</span>
-            <span className="nc-goal">kcal consumidas</span>
-            <span className="nc-rem">
-              {fmtInt(remaining)} kcal
-              <small>restantes</small>
-            </span>
-          </div>
+      <div className="diet-progress" aria-hidden>
+        <i style={{ width: `${Math.min(100, (daysLogged30 / 30) * 100).toFixed(1)}%` }}></i>
+      </div>
 
-          <div className="nutri-bar">
-            <i className="seg-p" style={{ width: segP }}></i>
-            <i className="seg-c" style={{ width: segC }}></i>
-            <i className="seg-f" style={{ width: segF }}></i>
-          </div>
-
-          <div className="macros">
-            <div className="macro p">
-              <div className="mc-top">
-                <span className="mc-name">
-                  <i></i> Prot.
-                </span>
-                <span className="mc-g">{log.protein_g}g</span>
-              </div>
-              <div className="mc-track">
-                <div className="mc-fill" style={{ width: fill(log.protein_g, n.protein_goal) }}></div>
-              </div>
-              <span className="mc-goal">/ {n.protein_goal}g</span>
-            </div>
-            <div className="macro c">
-              <div className="mc-top">
-                <span className="mc-name">
-                  <i></i> Carbs
-                </span>
-                <span className="mc-g">{log.carbs_g}g</span>
-              </div>
-              <div className="mc-track">
-                <div className="mc-fill" style={{ width: fill(log.carbs_g, n.carbs_goal) }}></div>
-              </div>
-              <span className="mc-goal">/ {n.carbs_goal}g</span>
-            </div>
-            <div className="macro f">
-              <div className="mc-top">
-                <span className="mc-name">
-                  <i></i> Grasas
-                </span>
-                <span className="mc-g">{log.fat_g}g</span>
-              </div>
-              <div className="mc-track">
-                <div className="mc-fill" style={{ width: fill(log.fat_g, n.fat_goal) }}></div>
-              </div>
-              <span className="mc-goal">/ {n.fat_goal}g</span>
-            </div>
-          </div>
-
-          <div className="nutri-chip water" style={{ marginTop: "auto" }}>
-            <div className="nch-ic">◍</div>
-            <div>
-              <div className="nch-n">
-                {log.water_l.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} /{" "}
-                {n.water_goal_l.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} L
-              </div>
-              <div className="nch-l">Agua</div>
-            </div>
-          </div>
+      <div className="nutri-right" style={{ borderTop: "none", paddingTop: 0, flex: 1 }}>
+        <div className="meals-head">
+          <span>Hoy</span>
+          <button className="meal-add" type="button" onClick={addMeal}>
+            + Añadir
+          </button>
         </div>
 
-        <div className="nutri-right">
-          <div className="meals-head">
-            <span>Comidas de hoy</span>
-            <button className="meal-add" type="button" onClick={addMeal}>
-              + Añadir
-            </button>
-          </div>
+        <div className="meal-list">
+          {meals.length === 0 && (
+            <div className="ev-empty">
+              Apunta lo que comes (con cantidades aproximadas, bebidas y picoteos incluidos).
+            </div>
+          )}
+          {meals.map((m) => (
+            <div className="meal-row meal-row-nokcal" key={m.id}>
+              <select
+                className="meal-type-select"
+                value={m.meal_type}
+                onChange={(e) => {
+                  patch(m.id, { meal_type: e.target.value });
+                  persist(m.id, { meal_type: e.target.value });
+                }}
+                aria-label="Tipo de comida"
+              >
+                {(MEAL_TYPES.includes(m.meal_type) ? MEAL_TYPES : [m.meal_type, ...MEAL_TYPES]).map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="meal-name"
+                type="text"
+                value={m.name}
+                placeholder="p. ej. 2 huevos, tostada integral, café con leche"
+                onChange={(e) => patch(m.id, { name: e.target.value })}
+                onBlur={(e) => persist(m.id, { name: e.target.value })}
+              />
+              <button className="meal-del" type="button" title="Eliminar" onClick={() => delMeal(m.id)}>
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
 
-          <div className="meal-list">
-            {meals.map((m) => (
-              <div className="meal-row" key={m.id}>
-                <span
-                  className="meal-type"
-                  contentEditable
-                  suppressContentEditableWarning
-                  onBlur={(e) => {
-                    const v = e.currentTarget.textContent?.trim() || "Extra";
-                    patch(m.id, { meal_type: v });
-                    persist(m.id, { meal_type: v });
-                  }}
-                >
-                  {m.meal_type}
-                </span>
-                <input
-                  className="meal-name"
-                  type="text"
-                  value={m.name}
-                  placeholder="¿Qué comiste?"
-                  onChange={(e) => patch(m.id, { name: e.target.value })}
-                  onBlur={(e) => persist(m.id, { name: e.target.value })}
-                />
-                <input
-                  className="meal-kcal"
-                  type="number"
-                  value={m.kcal ? String(m.kcal) : ""}
-                  placeholder="kcal"
-                  inputMode="numeric"
-                  onChange={(e) => patch(m.id, { kcal: parseInt(e.target.value, 10) || 0 })}
-                  onBlur={(e) => persist(m.id, { kcal: parseInt(e.target.value, 10) || 0 })}
-                />
-                <button
-                  className="meal-del"
-                  type="button"
-                  title="Eliminar"
-                  onClick={() => delMeal(m.id)}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="meal-foot">
-            <span>
-              <b>{logged}</b> comidas registradas
-            </span>
-            <span>
-              TOTAL · <b>{fmtInt(consumed)}</b> kcal
-            </span>
-          </div>
+        <div className="meal-foot">
+          <span>
+            <b>{logged}</b> registradas hoy
+          </span>
+          <a className="meal-export" href="/api/meals/export?days=30" title="Descarga un .md para analizarlo con Claude">
+            ⇩ EXPORTAR 30 DÍAS
+          </a>
         </div>
       </div>
     </section>

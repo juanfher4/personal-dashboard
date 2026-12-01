@@ -56,19 +56,19 @@ export const DASHBOARD_TOOLS: DashboardTool[] = [
   {
     name: "log_meal",
     description:
-      "Log a meal. Always estimate the meal's macros in grams (protein_g, carbs_g, fat_g) " +
-      "from the food described; they are added to today's macro totals.",
+      "Log a meal (what was eaten, with approximate quantities). Do NOT estimate calories or " +
+      "macros: the user does not count them. Use kcal = 0.",
     input_schema: {
       type: "object",
       properties: {
-        meal_type: { type: "string", description: "Desayuno / Almuerzo / Comida / Cena / Extra" },
-        name: { type: "string" },
-        kcal: { type: "integer" },
+        meal_type: { type: "string", description: "Desayuno / Media mañana / Comida / Merienda / Cena / Picoteo / Bebida" },
+        name: { type: "string", description: "Lo que comió, con cantidades si las dice (p. ej. '2 huevos, tostada integral')." },
+        kcal: { type: "integer", description: "Siempre 0 (no se cuentan calorías)." },
         protein_g: { type: "integer", description: "Estimated protein grams in this meal." },
         carbs_g: { type: "integer", description: "Estimated carbohydrate grams in this meal." },
         fat_g: { type: "integer", description: "Estimated fat grams in this meal." },
       },
-      required: ["name", "kcal"],
+      required: ["name"],
     },
   },
   {
@@ -112,7 +112,7 @@ export const DASHBOARD_TOOLS: DashboardTool[] = [
   },
 ];
 
-const SYSTEM = `Eres el asistente de un panel personal ("D.A.V.I.D"). El usuario te envía
+const SYSTEM = `Eres el asistente de un panel personal ("juanfher"). El usuario te envía
 mensajes de voz o texto en español para modificar su panel: tareas, eventos de
 calendario, comidas/nutrición, agua y actividad física.
 
@@ -120,8 +120,8 @@ Interpreta el mensaje y usa las herramientas disponibles para aplicar los cambio
 Reglas:
 - Usa la herramienta adecuada para cada acción. Puedes llamar varias en un turno.
 - Para fechas relativas usa day_offset (0 hoy, 1 mañana, …).
-- Al registrar una comida (log_meal), estima siempre sus macros en gramos (proteínas,
-  carbohidratos, grasas) a partir de los alimentos; se suman al total del día.
+- Al registrar una comida (log_meal) NO estimes calorías ni macros (el usuario no las
+  cuenta): guarda solo qué comió, con cantidades si las menciona, y el tipo de comida.
 - Si el usuario no da prioridad de tarea, usa "normal" y featured=true si parece importante.
 - Si el mensaje no implica ningún cambio, responde brevemente sin usar herramientas.
 - Tras aplicar los cambios, responde en español de forma muy breve confirmando qué hiciste.`;

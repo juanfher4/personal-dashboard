@@ -1,4 +1,6 @@
 -- Seed data — mirrors lib/defaultData.ts and the design mockup.
+-- ⚠ CUIDADO: el TRUNCATE de abajo BORRA tus eventos, tareas, correos y comidas reales.
+--   No lo vuelvas a ejecutar una vez estés usando el panel de verdad.
 -- Idempotent: clears the multi-row tables, upserts the single-row tables.
 
 truncate table public.events, public.tasks, public.inbox, public.meals,
@@ -6,7 +8,7 @@ truncate table public.events, public.tasks, public.inbox, public.meals,
 
 -- settings
 insert into public.settings (id, owner_name, week_number, sync_label, inbox_unread_total, tasks_completed_today, tasks_day_total)
-values ('default', 'A. Romero', 17, 'hace 2 min', 23, 3, 8)
+values ('default', 'juanfher', 17, 'hace 2 min', 23, 3, 8)
 on conflict (id) do update set
   owner_name = excluded.owner_name,
   week_number = excluded.week_number,
@@ -28,19 +30,7 @@ insert into public.events (title, type, day_offset, start_time, end_time, locati
   ('Cena equipo',                                'personal', 2, '21:00', null,    'Bar Casa Lola', false, 9),
   ('Brunch familia',                             'personal', 3, '11:30', null,    null,          false, 10);
 
--- tasks (5 featured + 6 more → 2 URG · 4 IMP · 5 NOR)
-insert into public.tasks (title, tag, priority, due_label, done, featured, sort_order) values
-  ('Enviar propuesta comercial a Aurora',     'PROY',   'urgent',    'vence hoy 17:00', false, true,  1),
-  ('Revisar contrato Q2 · cláusulas 4–7',     'LEGAL',  'urgent',    'vence en 6h',     false, true,  2),
-  ('Preparar presentación junta directiva',   'EJEC',   'important', 'vence mañana',    false, true,  3),
-  ('Feedback diseño v3 · onboarding',         'DISEÑO', 'important', 'vence vie',       false, true,  4),
-  ('Actualizar inventario libros leídos',     'PERS',   'normal',    'sin fecha',       false, true,  5),
-  ('Responder correos pendientes',            'ADMIN',  'important', 'vence hoy',       false, false, 6),
-  ('Planificar sprint Q2',                    'PROY',   'important', 'vence jue',       false, false, 7),
-  ('Comprar regalo cumpleaños',               'PERS',   'normal',    'sin fecha',       false, false, 8),
-  ('Renovar suscripción gimnasio',            'PERS',   'normal',    'vence lun',       false, false, 9),
-  ('Leer informe del sector',                 'INV',    'normal',    'sin fecha',       false, false, 10),
-  ('Organizar archivos del proyecto',         'ADMIN',  'normal',    'sin fecha',       false, false, 11);
+-- tasks: sin tareas de ejemplo (se añaden desde el panel).
 
 -- inbox
 insert into public.inbox (from_name, initials, subject, preview, when_label, replyable, sort_order) values
@@ -49,12 +39,7 @@ insert into public.inbox (from_name, initials, subject, preview, when_label, rep
   ('Indexa Capital','IB','Resumen mensual · cartera abril',          'Informe automático con la evolución de tu cartera durante el mes de abril…',               'hace 5h',  false, 3),
   ('Calendar',     'CA', 'Invitación: cena equipo · vie 24 abr',     'Marta te ha invitado a un evento el viernes 24 a las 21:00 en Bar Casa Lola…',             'ayer',     false, 4);
 
--- meals (sum = 1.400 kcal, 3 logged)
-insert into public.meals (meal_type, name, kcal, sort_order) values
-  ('Desayuno', 'Avena, plátano y café',     420, 1),
-  ('Almuerzo', 'Yogur griego y nueces',     260, 2),
-  ('Comida',   'Salmón, arroz y ensalada',  720, 3),
-  ('Cena',     '',                            0, 4);
+-- meals: sin comidas de ejemplo.
 
 -- nutrition
 insert into public.nutrition (id, kcal_goal, protein_g, protein_goal, carbs_g, carbs_goal, fat_g, fat_goal, water_l, water_goal_l)

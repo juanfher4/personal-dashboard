@@ -151,4 +151,72 @@ export interface DashboardData {
   positions: PortfolioPosition[];
   timeBlocks: TimeBlockRow[];
   timeSummary: TimeSummaryRow;
+  /** Días distintos con alguna comida registrada en los últimos 30 días. */
+  mealDaysLogged30: number;
+  /** "supabase" = datos reales; "default" = datos de ejemplo (sin BD o error). */
+  source?: "supabase" | "default";
+  /** Motivo por el que se usan datos de ejemplo (si aplica). */
+  sourceError?: string | null;
+}
+
+export interface SyncServiceStatus {
+  configured: boolean;
+  last_at: string | null;
+  error: string | null;
+  count: number | null;
+}
+
+export interface SyncStatus {
+  db: boolean;
+  calendar: SyncServiceStatus;
+  gmail: SyncServiceStatus;
+}
+
+// ---------- DAM ----------
+
+export interface DamModule {
+  id: string; // "AD", "PMDM", …
+  name: string;
+  hue: number;
+  sort_order: number;
+}
+
+export interface DamSlot {
+  id: string;
+  weekday: number; // 1 = lunes … 7 = domingo
+  start_time: string; // "HH:MM"
+  end_time: string;
+  module_id: string;
+  room: string | null;
+}
+
+export type DamTaskKind = "tarea" | "entrega" | "examen" | "hito";
+
+export interface DamTask {
+  id: string;
+  module_id: string | null;
+  title: string;
+  kind: DamTaskKind;
+  due_date: string | null; // "YYYY-MM-DD"
+  done: boolean;
+  completed_at: string | null;
+  created_at?: string;
+}
+
+export interface DamFocus {
+  id: string;
+  module_id: string | null;
+  minutes: number;
+  day: string; // "YYYY-MM-DD"
+}
+
+export interface DamData {
+  modules: DamModule[];
+  schedule: DamSlot[];
+  tasks: DamTask[];
+  /** Sesiones de foco de los últimos 7 días (incluido hoy). */
+  focus: DamFocus[];
+  today: string; // "YYYY-MM-DD" en APP_TZ
+  source: "supabase" | "default";
+  sourceError?: string | null;
 }

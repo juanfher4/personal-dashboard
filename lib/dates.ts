@@ -29,3 +29,26 @@ export function dayOffsetInTz(d: Date, now: Date = new Date(), tz: string = APP_
   const ms = Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad);
   return Math.round(ms / 86_400_000);
 }
+
+// ---- Helpers sobre fechas "YYYY-MM-DD" (sin hora, sin zona) ----
+
+const ymdToUtc = (ymd: string) => {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+};
+
+/** "YYYY-MM-DD" + n días. */
+export function addDaysYmd(ymd: string, n: number): string {
+  return new Date(ymdToUtc(ymd) + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Días de `from` a `to` (to - from). */
+export function daysBetweenYmd(from: string, to: string): number {
+  return Math.round((ymdToUtc(to) - ymdToUtc(from)) / 86_400_000);
+}
+
+/** Día de la semana ISO: 1 = lunes … 7 = domingo. */
+export function isoWeekdayYmd(ymd: string): number {
+  const d = new Date(ymdToUtc(ymd)).getUTCDay(); // 0 = domingo
+  return d === 0 ? 7 : d;
+}

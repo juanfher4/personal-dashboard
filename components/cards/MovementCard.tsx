@@ -31,7 +31,7 @@ export default function MovementCard({ movement: m }: Props) {
         </div>
         <div className="card-actions">
           <span>
-            SINC · <b style={{ color: "var(--fg)" }}>Watch</b>
+            SINC · <b style={{ color: "var(--fg)" }}>—</b>
           </span>
         </div>
       </div>

@@ -7,7 +7,7 @@ import type { DashboardData } from "./types";
 export const defaultData: DashboardData = {
   settings: {
     id: "default",
-    owner_name: "A. Romero",
+    owner_name: "juanfher",
     week_number: 17,
     sync_label: "hace 2 min",
     inbox_unread_total: 23,
@@ -30,20 +30,8 @@ export const defaultData: DashboardData = {
     { id: "e10", title: "Brunch familia", type: "personal", day_offset: 3, start_time: "11:30", end_time: null, location: null, is_next: false, sort_order: 10 },
   ],
 
-  tasks: [
-    { id: "t1", title: "Enviar propuesta comercial a Aurora", tag: "PROY", priority: "urgent", due_label: "vence hoy 17:00", done: false, featured: true, sort_order: 1 },
-    { id: "t2", title: "Revisar contrato Q2 · cláusulas 4–7", tag: "LEGAL", priority: "urgent", due_label: "vence en 6h", done: false, featured: true, sort_order: 2 },
-    { id: "t3", title: "Preparar presentación junta directiva", tag: "EJEC", priority: "important", due_label: "vence mañana", done: false, featured: true, sort_order: 3 },
-    { id: "t4", title: "Feedback diseño v3 · onboarding", tag: "DISEÑO", priority: "important", due_label: "vence vie", done: false, featured: true, sort_order: 4 },
-    { id: "t5", title: "Actualizar inventario libros leídos", tag: "PERS", priority: "normal", due_label: "sin fecha", done: false, featured: true, sort_order: 5 },
-    // Remaining open tasks (feed the summary counts: 2 URG · 4 IMP · 5 NOR = 11)
-    { id: "t6", title: "Responder correos pendientes", tag: "ADMIN", priority: "important", due_label: "vence hoy", done: false, featured: false, sort_order: 6 },
-    { id: "t7", title: "Planificar sprint Q2", tag: "PROY", priority: "important", due_label: "vence jue", done: false, featured: false, sort_order: 7 },
-    { id: "t8", title: "Comprar regalo cumpleaños", tag: "PERS", priority: "normal", due_label: "sin fecha", done: false, featured: false, sort_order: 8 },
-    { id: "t9", title: "Renovar suscripción gimnasio", tag: "PERS", priority: "normal", due_label: "vence lun", done: false, featured: false, sort_order: 9 },
-    { id: "t10", title: "Leer informe del sector", tag: "INV", priority: "normal", due_label: "sin fecha", done: false, featured: false, sort_order: 10 },
-    { id: "t11", title: "Organizar archivos del proyecto", tag: "ADMIN", priority: "normal", due_label: "sin fecha", done: false, featured: false, sort_order: 11 },
-  ],
+  // Sin tareas de ejemplo: se añaden desde el panel o el bot de Telegram.
+  tasks: [],
 
   inbox: [
     { id: "m1", from_name: "Laura Méndez", initials: "LM", subject: "Re: revisión propuesta Aurora · feedback", preview: "Hola, he revisado el documento y tengo dos comentarios sobre la sección de presupuesto…", when_label: "hace 18m", replyable: true, sort_order: 1 },
@@ -52,12 +40,8 @@ export const defaultData: DashboardData = {
     { id: "m4", from_name: "Calendar", initials: "CA", subject: "Invitación: cena equipo · vie 24 abr", preview: "Marta te ha invitado a un evento el viernes 24 a las 21:00 en Bar Casa Lola…", when_label: "ayer", replyable: false, sort_order: 4 },
   ],
 
-  meals: [
-    { id: "ml1", meal_type: "Desayuno", name: "Avena, plátano y café", kcal: 420, sort_order: 1 },
-    { id: "ml2", meal_type: "Almuerzo", name: "Yogur griego y nueces", kcal: 260, sort_order: 2 },
-    { id: "ml3", meal_type: "Comida", name: "Salmón, arroz y ensalada", kcal: 720, sort_order: 3 },
-    { id: "ml4", meal_type: "Cena", name: "", kcal: 0, sort_order: 4 },
-  ],
+  meals: [],
+  mealDaysLogged30: 0,
 
   nutrition: {
     id: "default",

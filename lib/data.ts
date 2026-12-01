@@ -1,6 +1,6 @@
 import { getServerSupabase } from "./supabase/server";
 import { defaultData } from "./defaultData";
-import { todayInTz } from "./dates";
+import { addDaysYmd, todayInTz } from "./dates";
 import { zeroLog, zeroMovement } from "./dailyDefaults";
 import type { DashboardData, MovementRow, NutritionLogRow } from "./types";
 
@@ -15,14 +15,19 @@ export async function loadDashboardData(): Promise<{
   source: "supabase" | "default";
 }> {
   const sb = getServerSupabase();
-  if (!sb) return { data: defaultData, source: "default" };
+  if (!sb) {
+    return {
+      data: { ...defaultData, source: "default", sourceError: "Supabase no configurado (faltan NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)" },
+      source: "default",
+    };
+  }
 
   const today = todayInTz();
 
   try {
     const [
       settings, events, tasks, inbox, meals, nutrition, nutritionLog,
-      movement, portfolio, positions, timeBlocks, timeSummary,
+      movement, portfolio, positions, timeBlocks, timeSummary, mealDays,
     ] = await Promise.all([
       sb.from("settings").select("*").limit(1).maybeSingle(),
       sb.from("events").select("*").order("sort_order"),
@@ -36,20 +41,34 @@ export async function loadDashboardData(): Promise<{
       sb.from("portfolio_positions").select("*").order("sort_order"),
       sb.from("time_blocks").select("*").order("sort_order"),
       sb.from("time_summary").select("*").limit(1).maybeSingle(),
+      sb.from("meals").select("logged_on").gte("logged_on", addDaysYmd(today, -29)).neq("name", ""),
     ]);
 
-    const anyError =
-      settings.error || events.error || tasks.error || inbox.error ||
-      meals.error || nutrition.error || nutritionLog.error || movement.error ||
-      portfolio.error || positions.error || timeBlocks.error || timeSummary.error;
-    if (anyError) return { data: defaultData, source: "default" };
+    const results = {
+      settings, events, tasks, inbox, meals, nutrition, nutrition_log: nutritionLog,
+      movement, portfolio, portfolio_positions: positions, time_blocks: timeBlocks,
+      time_summary: timeSummary,
+    };
+    const failed = Object.entries(results).find(([, r]) => r.error);
+    if (failed) {
+      const [table, r] = failed;
+      return {
+        data: {
+          ...defaultData,
+          source: "default",
+          sourceError: `Error leyendo la tabla "${table}": ${r.error?.message} — ¿están ejecutadas todas las migraciones?`,
+        },
+        source: "default",
+      };
+    }
 
     const data: DashboardData = {
       // seeded-once data: fall back to defaults if absent
       settings: settings.data ?? defaultData.settings,
       // events + inbox come from Google sync — empty is a real empty, not demo.
       events: events.data ?? defaultData.events,
-      tasks: tasks.data?.length ? tasks.data : defaultData.tasks,
+      // Tareas reales: una tabla vacía es "sin tareas", no datos de ejemplo.
+      tasks: tasks.data ?? [],
       inbox: inbox.data ?? defaultData.inbox,
       nutrition: nutrition.data ?? defaultData.nutrition,
       portfolio: portfolio.data ?? defaultData.portfolio,
@@ -60,9 +79,15 @@ export async function loadDashboardData(): Promise<{
       meals: meals.data ?? [],
       nutritionLog: (nutritionLog.data as NutritionLogRow | null) ?? zeroLog(today),
       movement: (movement.data as MovementRow | null) ?? zeroMovement(today),
+      mealDaysLogged30: new Set((mealDays.data ?? []).map((m) => m.logged_on as string)).size,
+      source: "supabase",
+      sourceError: null,
     };
     return { data, source: "supabase" };
-  } catch {
-    return { data: defaultData, source: "default" };
+  } catch (e) {
+    return {
+      data: { ...defaultData, source: "default", sourceError: `No se pudo conectar con Supabase: ${(e as Error).message}` },
+      source: "default",
+    };
   }
 }

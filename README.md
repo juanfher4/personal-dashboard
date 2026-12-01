@@ -1,4 +1,4 @@
-# Personal Dashboard · D.A.V.I.D
+# Personal Dashboard · juanfher
 
 A private, single-screen "personal command center": your week's calendar, to-dos, inbox,
 activity rings, and nutrition on one dark board — that **you** host, for yourself. Optional
