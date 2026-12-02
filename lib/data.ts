@@ -2,7 +2,8 @@ import { getServerSupabase } from "./supabase/server";
 import { defaultData } from "./defaultData";
 import { addDaysYmd, todayInTz } from "./dates";
 import { zeroLog, zeroMovement } from "./dailyDefaults";
-import type { DashboardData, MovementRow, NutritionLogRow } from "./types";
+import { routineDay } from "./rutina";
+import type { DashboardData, MovementRow, NutritionLogRow, RoutineItem } from "./types";
 
 /**
  * Load the dashboard dataset on the server. Daily data (meals, movement,
@@ -28,6 +29,7 @@ export async function loadDashboardData(): Promise<{
     const [
       settings, events, tasks, inbox, meals, nutrition, nutritionLog,
       movement, portfolio, positions, timeBlocks, timeSummary, mealDays,
+      routine, routineChecks,
     ] = await Promise.all([
       sb.from("settings").select("*").limit(1).maybeSingle(),
       sb.from("events").select("*").order("sort_order"),
@@ -42,12 +44,14 @@ export async function loadDashboardData(): Promise<{
       sb.from("time_blocks").select("*").order("sort_order"),
       sb.from("time_summary").select("*").limit(1).maybeSingle(),
       sb.from("meals").select("logged_on").gte("logged_on", addDaysYmd(today, -29)).neq("name", ""),
+      sb.from("routine_items").select("*").eq("active", true).order("sort_order"),
+      sb.from("routine_checks").select("day,item_id").gte("day", addDaysYmd(routineDay(), -6)),
     ]);
 
     const results = {
       settings, events, tasks, inbox, meals, nutrition, nutrition_log: nutritionLog,
       movement, portfolio, portfolio_positions: positions, time_blocks: timeBlocks,
-      time_summary: timeSummary,
+      time_summary: timeSummary, routine_items: routine, routine_checks: routineChecks,
     };
     const failed = Object.entries(results).find(([, r]) => r.error);
     if (failed) {
@@ -80,6 +84,8 @@ export async function loadDashboardData(): Promise<{
       nutritionLog: (nutritionLog.data as NutritionLogRow | null) ?? zeroLog(today),
       movement: (movement.data as MovementRow | null) ?? zeroMovement(today),
       mealDaysLogged30: new Set((mealDays.data ?? []).map((m) => m.logged_on as string)).size,
+      routine: (routine.data as RoutineItem[] | null)?.length ? (routine.data as RoutineItem[]) : defaultData.routine,
+      routineChecks: routineChecks.data ?? [],
       source: "supabase",
       sourceError: null,
     };

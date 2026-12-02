@@ -153,6 +153,10 @@ export interface DashboardData {
   timeSummary: TimeSummaryRow;
   /** Días distintos con alguna comida registrada en los últimos 30 días. */
   mealDaysLogged30: number;
+  /** Horario diario (checklist de la pestaña Hoy). */
+  routine: RoutineItem[];
+  /** Bloques marcados en los últimos 7 días (incluido hoy). */
+  routineChecks: RoutineCheck[];
   /** "supabase" = datos reales; "default" = datos de ejemplo (sin BD o error). */
   source?: "supabase" | "default";
   /** Motivo por el que se usan datos de ejemplo (si aplica). */
@@ -264,14 +268,18 @@ export interface HabitEntry {
   savings: number; // € (calculado en la BD)
 }
 
-export interface RutinaData {
-  routine: RoutineItem[];
-  /** Bloques marcados en los últimos 7 días (incluido hoy). */
-  checks: RoutineCheck[];
+/** Pestaña Salud: vicio, entreno, movimiento, comidas y compra. */
+export interface SaludData {
   workout: WorkoutExercise[];
   shopping: ShopItem[];
   /** Historial completo del tracker, del más reciente al más antiguo. */
   habits: HabitEntry[];
+  /** Comidas de hoy. */
+  meals: MealRow[];
+  /** Días distintos con alguna comida registrada en los últimos 30 días. */
+  mealDaysLogged30: number;
+  /** Actividad de hoy (manual hasta conectar Strava). */
+  movement: MovementRow;
   today: string;
   source: "supabase" | "default";
   sourceError?: string | null;

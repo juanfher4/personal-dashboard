@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ShopCategory, ShopItem } from "@/lib/types";
-import { SHOP_CATEGORIES, postRutina } from "@/lib/rutina";
+import { SHOP_CATEGORIES, postSalud } from "@/lib/rutina";
 
 interface Props {
   items: ShopItem[];
@@ -13,6 +13,10 @@ interface Props {
 // (y otra vez lo desmarca). "Solo lo marcado" sirve para tenerla a mano en el súper.
 export default function ShoppingCard({ items, onChanged }: Props) {
   const [onlyNeeded, setOnlyNeeded] = useState(false);
+  // En el móvil (en el súper) abre directamente en "POR COMPRAR".
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setOnlyNeeded(true);
+  }, []);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<{ name: string; category: ShopCategory }>({ name: "", category: "varios" });
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +40,7 @@ export default function ShoppingCard({ items, onChanged }: Props) {
       return n;
     });
     try {
-      await postRutina(body);
+      await postSalud(body);
     } catch (e) {
       setError((e as Error).message);
       setLocal(new Map());
@@ -55,7 +59,7 @@ export default function ShoppingCard({ items, onChanged }: Props) {
     setSaving(true);
     setError(null);
     try {
-      await postRutina({ action: "add_shop", ...form });
+      await postSalud({ action: "add_shop", ...form });
       setForm((f) => ({ ...f, name: "" }));
       onChanged();
     } catch (err) {
@@ -66,7 +70,7 @@ export default function ShoppingCard({ items, onChanged }: Props) {
   };
 
   return (
-    <section className="card" data-cat="tasks" style={{ gridArea: "shop" }}>
+    <section id="compra" className="card shop-card" data-cat="tasks" style={{ gridArea: "shop" }}>
       <div className="card-head">
         <div className="card-title">
           <span className="pill"></span> Lista de la compra
@@ -124,12 +128,18 @@ export default function ShoppingCard({ items, onChanged }: Props) {
       </form>
       {error && <div className="form-error">{error}</div>}
 
+      {onlyNeeded && neededCount === 0 && (
+        <div className="shop-all-empty">
+          Nada por comprar. Toca <b>TODO</b> y marca lo que te falte.
+        </div>
+      )}
+
       <div className="shop-cols">
         {SHOP_CATEGORIES.map((c) => {
           const list = view.filter((i) => i.category === c.id && (!onlyNeeded || i.needed));
           const n = view.filter((i) => i.category === c.id && i.needed).length;
           return (
-            <div className="shop-col" key={c.id}>
+            <div className={`shop-col${list.length === 0 ? " empty" : ""}`} key={c.id}>
               <div className="shop-cat">
                 {c.label} {n > 0 && <b>{n}</b>}
               </div>
@@ -146,7 +156,7 @@ export default function ShoppingCard({ items, onChanged }: Props) {
                     )}
                   </span>
                 ))}
-                {list.length === 0 && <span className="sched-empty">{onlyNeeded ? "Nada" : "Vacío"}</span>}
+                {list.length === 0 && <span className="sched-empty">{onlyNeeded ? "Nada por comprar" : "Vacío"}</span>}
               </div>
             </div>
           );

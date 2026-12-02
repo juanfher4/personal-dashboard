@@ -110,7 +110,7 @@ export const DASHBOARD_TOOLS: DashboardTool[] = [
       },
     },
   },
-  // ---- Página Rutina ----
+  // ---- Pestañas Hoy y Salud ----
   {
     name: "check_routine",
     description:
@@ -172,7 +172,8 @@ export const DASHBOARD_TOOLS: DashboardTool[] = [
 
 const SYSTEM = `Eres el asistente de un panel personal ("juanfher"). El usuario te envía
 mensajes de voz o texto en español para modificar su panel: tareas, eventos de
-calendario, comidas/nutrición, agua y actividad física.
+calendario, comidas/nutrición, agua, actividad física, horario diario, lista de la
+compra y tracker de hábitos ("Vicio").
 
 Interpreta el mensaje y usa las herramientas disponibles para aplicar los cambios.
 Reglas:
@@ -180,7 +181,7 @@ Reglas:
 - Para fechas relativas usa day_offset (0 hoy, 1 mañana, …).
 - Al registrar una comida (log_meal) NO estimes calorías ni macros (el usuario no las
   cuenta): guarda solo qué comió, con cantidades si las menciona, y el tipo de comida.
-- Página "Rutina": horario diario (check_routine), lista de la compra (add_shopping,
+- Pestañas "Hoy" y "Salud": horario diario (check_routine), lista de la compra (add_shopping,
   mark_shopping) y tracker "Vicio" de alcohol/ejercicio/cigarros (log_habits). El ahorro
   se calcula solo; no lo calcules tú. Si dice que ha entrenado, usa log_habits con
   exercise=true y check_routine "entrenamiento".

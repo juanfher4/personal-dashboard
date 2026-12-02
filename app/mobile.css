@@ -1,0 +1,153 @@
+/* ============================================================
+   Móvil (< 768 px). Se carga el último (ver app/layout.tsx).
+   - Sin escalado del lienzo de 1440 px (AppFrame tampoco lo aplica).
+   - Una columna con scroll vertical normal.
+   - Pestañas fijas abajo (Hoy | Salud | DAM).
+   - Zonas táctiles de 44 px como mínimo.
+   ============================================================ */
+@media (max-width: 767px) {
+  /* ---------- Marco: scroll normal ---------- */
+  html, body{ height: auto; overflow: auto; }
+  .stage{ position: static; width: auto; height: auto; overflow: visible; }
+  .app{
+    position: static; transform: none; left: auto; width: auto; height: auto;
+    padding: 12px 12px calc(84px + env(safe-area-inset-bottom));
+  }
+  .app .grid{ flex: none; }
+
+  /* ---------- Barra superior + pestañas abajo ---------- */
+  .topbar{ flex-wrap: wrap; gap: 6px 10px; }
+  .topbar-right{ gap: 10px; font-size: 10px; flex-wrap: wrap; }
+  .tabs{
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: oklch(from var(--surface) l c h / 0.96); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+  }
+  .tab{
+    min-height: 48px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; border-radius: 10px;
+  }
+  .greeting{ flex-direction: column; align-items: flex-start; gap: 4px; }
+  .greeting h1{ font-size: 17px; }
+  .warn-banner{ white-space: normal; }
+
+  /* ---------- Rejillas → una columna, en el orden de uso ---------- */
+  .app .grid{ grid-template-columns: 1fr; grid-template-rows: none; gap: 12px; }
+  .app .grid-hoy{ grid-template-areas: "day" "tasks" "cal" "inbox"; }
+  .app .grid-hoy > [data-cat="time"]{ display: none; } /* línea de tiempo: solo escritorio */
+  .app .grid-salud{ grid-template-areas: "vicio" "shop" "train" "nutr" "mov"; }
+  .app .grid-dam{ grid-template-areas: "sched" "exam" "tasks" "pomo" "stats"; }
+
+  /* Las listas crecen con su contenido (el scroll es el de la página). */
+  .card{ min-height: 0; }
+  .task-list, .inbox-list, .today-events, .meal-list, .nutri-left,
+  .routine-list, .train-list, .shop-chips, .study-mods{ overflow: visible; max-height: none; }
+  .card[id]{ scroll-margin-top: 72px; }
+
+  /* ---------- Controles táctiles (≥ 44 px) ---------- */
+  .qa-input, .qa-select, .meal-type-select, .meal-name{ min-height: 44px; font-size: 16px; }
+  .qa-select{ font-size: 13px; }
+  .ico-btn{ width: 44px; height: 44px; font-size: 16px; }
+  .meal-add, .meal-del{ min-width: 44px; min-height: 44px; }
+  .btn{ min-height: 44px; font-size: 13px; }
+  .seg button{ min-height: 44px; min-width: 52px; font-size: 12px; }
+  .quick-add{ gap: 8px; }
+
+  /* Tareas */
+  .task{ grid-template-columns: 26px 1fr auto auto; min-height: 52px; padding: 8px 10px; }
+  .task .check{ width: 24px; height: 24px; border-radius: 6px; }
+  .task .check::before{ content: ""; position: absolute; inset: -10px; } /* zona táctil ~44 px */
+  .task .check::after{ font-size: 14px; }
+  .task .title{ font-size: 14px; white-space: normal; }
+
+  /* ---------- Hoy: horario diario ---------- */
+  .routine-now-banner{
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+    padding: 10px 12px; border-radius: var(--r-md);
+    background: oklch(from var(--cat-cal) l c h / 0.10);
+    border: 1px solid oklch(from var(--cat-cal) l c h / 0.45);
+  }
+  .routine-now-banner:empty{ display: none; }
+  .rnb-label{ font-family: var(--mono); font-size: 10px; letter-spacing: .12em; font-weight: 600; color: var(--cat-cal); }
+  .routine-now-banner b{ font-size: 16px; color: var(--fg); }
+  .rnb-next{ font-family: var(--mono); font-size: 11px; color: var(--fg-muted); flex-basis: 100%; }
+  .routine-row{ grid-template-columns: 24px 92px 1fr auto; min-height: 52px; padding: 10px 12px; }
+  .rr-check{ width: 22px; height: 22px; border-radius: 6px; }
+  .routine-row.done .rr-check::after{ font-size: 14px; }
+  .rr-time{ font-size: 12px; }
+  .rr-title{ font-size: 15px; white-space: normal; }
+
+  /* ---------- Salud: accesos rápidos ---------- */
+  .quick-links{
+    display: flex; gap: 6px; position: sticky; top: 0; z-index: 40;
+    margin: 0 -12px 10px; padding: 8px 12px;
+    background: oklch(from var(--bg) l c h / 0.95); backdrop-filter: blur(8px);
+    overflow-x: auto; border-bottom: 1px solid var(--border-soft);
+  }
+  .quick-links a{
+    flex: 1 0 auto; min-height: 44px; display: flex; align-items: center; justify-content: center;
+    padding: 0 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--fg); text-decoration: none;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  /* ---------- Salud: Vicio (formulario arriba, resumen, tabla plegada) ---------- */
+  .vicio-card .card-actions{ display: none; }
+  .vicio-card > .card-head{ order: 0; }
+  .vicio-form{ order: 1; }
+  .vicio-card > .form-error{ order: 2; }
+  .vicio-stats{ order: 3; grid-template-columns: 1fr 1fr; }
+  .vicio-stats .vs-main{ grid-column: 1 / -1; }
+  .vicio-table-wrap{ order: 4; overflow-x: auto; overflow-y: visible; }
+  .vicio-more{ order: 5; display: block; width: 100%; }
+
+  .vicio-form{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vicio-form .qa-date{ width: 100%; flex: none; }
+  .vf-dow{ width: auto; align-self: center; font-size: 12px; }
+  .vf-field{ grid-column: 1 / -1; justify-content: space-between; font-size: 12px; }
+  .vf-field .seg button{ min-width: 76px; min-height: 48px; font-size: 14px; }
+  .stepper button{ width: 56px; min-height: 52px; font-size: 24px; }
+  .stepper input{ width: 64px; font-size: 20px; }
+  .vf-preview{ text-align: left; font-size: 16px; align-self: center; }
+  .btn.vf-save{ min-height: 48px; margin: 0; }
+
+  .vicio-card:not(.show-all) .vicio-table tr.extra{ display: none; }
+  .vicio-table{ font-size: 12px; }
+  .vicio-table td{ padding: 6px 8px; }
+  .vicio-table th:nth-child(2), .vicio-table td:nth-child(2){ display: none; } /* "Día" */
+
+  /* ---------- Salud: lista de la compra (chips grandes) ---------- */
+  .shop-card .card-head{ flex-wrap: wrap; }
+  .shop-card .card-actions{ flex-wrap: wrap; }
+  .shop-cols{ grid-template-columns: 1fr; }
+  .shop-col.empty{ display: none; }
+  .shop-all-empty{
+    display: block; padding: 14px; text-align: center; color: var(--fg-muted); font-size: 13px;
+    border: 1px dashed var(--border); border-radius: var(--r-md);
+  }
+  .shop-chips{ gap: 8px; }
+  .chip button{ min-height: 44px; padding: 10px 16px; font-size: 15px; }
+  .chip .chip-del{ min-width: 44px; padding: 10px 14px 10px 4px; font-size: 18px; }
+  .btn.shop-clear{ min-height: 44px; }
+
+  /* ---------- Salud: entreno, movimiento, comidas ---------- */
+  .train-row{ padding: 8px 2px; }
+  .tr-name{ font-size: 14px; white-space: normal; }
+  .tr-sets{ font-size: 12px; }
+  .tw-day{ padding: 8px 0; font-size: 12px; }
+  .modal-backdrop{ position: fixed; z-index: 80; }
+  .modal{ width: 94%; max-width: none; max-height: 88vh; }
+  .modal-ex li{ grid-template-columns: 22px 1fr; }
+  .mx-sets{ grid-column: 2; white-space: normal; }
+
+  .mv-form{ grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; }
+  .mv-tile b{ font-size: 20px; }
+
+  .meal-row-nokcal{ grid-template-columns: 116px 1fr 44px; }
+
+  /* ---------- DAM ---------- */
+  .sched-week{ grid-template-columns: repeat(5, minmax(128px, 1fr)); overflow-x: auto; }
+  .pomo-dial svg{ height: 210px; }
+}

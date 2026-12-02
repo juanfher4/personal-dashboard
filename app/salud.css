@@ -1,14 +1,47 @@
 /* ============================================================
-   Página Rutina (horario diario, entreno, compra, vicio).
+   Pestañas Hoy y Salud (escritorio). El móvil está en mobile.css.
    Se carga después de juanfher.css (ver app/layout.tsx).
    ============================================================ */
-.app .grid-rutina{
-  grid-template-rows: 1.15fr 1fr;
+
+/* Hoy: organización y comunicación.
+   Horario | Calendario / Gmail | Tareas (alta) · Línea de tiempo abajo. */
+.app .grid-hoy{
+  grid-template-rows: 1fr 1fr 0.6fr;
   grid-template-areas:
-    "day day day vicio vicio vicio vicio vicio vicio train train train"
-    "day day day shop shop shop shop shop shop shop shop shop";
+    "day day day day cal   cal   cal   cal   tasks tasks tasks tasks"
+    "day day day day inbox inbox inbox inbox tasks tasks tasks tasks"
+    "time time time time time time time time time time time time";
 }
-.grid-rutina > .card{ min-height: 0; }
+
+/* Salud: una fila por tema.
+   Arriba cuerpo/hábitos (Vicio · Entreno · Movimiento); abajo nutrición/casa (Comidas · Compra). */
+.app .grid-salud{
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "vicio vicio vicio vicio vicio vicio train train train mov  mov  mov"
+    "nutr  nutr  nutr  nutr  shop  shop  shop  shop  shop  shop shop shop";
+}
+.grid-hoy > .card, .grid-salud > .card{ min-height: 0; }
+
+/* Piezas que solo se ven en el móvil. */
+.quick-links, .routine-now-banner, .vicio-more, .shop-all-empty{ display: none; }
+
+/* ---------- Movimiento (manual, compacto) ---------- */
+.mv-source{
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--fg-dim);
+  padding: 2px 6px; border: 1px solid var(--border-soft); border-radius: 3px; cursor: help;
+}
+.mv-tiles{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 0 0 auto; }
+.mv-tile{
+  display:flex; flex-direction:column; gap: 2px; padding: 8px; border-radius: var(--r-md);
+  background: var(--bg-2); border: 1px solid var(--border-soft); min-width: 0;
+}
+.mv-tile b{ font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--fg); letter-spacing: -0.01em; }
+.mv-tile span{ font-family: var(--mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-goal{ display:flex; flex-direction:column; gap: 5px; flex: 1 1 auto; justify-content: center; min-height: 0; }
+.mv-goal span{ font-family: var(--mono); font-size: 10px; color: var(--fg-muted); }
+.mv-form{ display:grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 5px; flex: 0 0 auto; }
+.mv-form .qa-input{ width: 100%; font-family: var(--mono); }
 
 /* ---------- Horario diario ---------- */
 .routine-progress{ height: 4px; border-radius: 2px; background: var(--bg-2); overflow: hidden; flex: 0 0 auto; }

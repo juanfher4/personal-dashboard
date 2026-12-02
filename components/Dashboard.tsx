@@ -9,11 +9,11 @@ import Greeting from "./Greeting";
 import CalendarCard from "./cards/CalendarCard";
 import TasksCard from "./cards/TasksCard";
 import InboxCard from "./cards/InboxCard";
-import MovementCard from "./cards/MovementCard";
-import NutritionCard from "./cards/NutritionCard";
+import DailyRoutineCard from "./cards/DailyRoutineCard";
 import TimeBarCard from "./cards/TimeBarCard";
 
-// Página "Personal": el día a día (calendario, tareas, correo, actividad, comidas).
+// Pestaña "Hoy": organización y comunicación del día (horario diario, calendario,
+// correo, tareas y línea de tiempo). En el móvil: Horario → Tareas → Calendario → Gmail.
 export default function Dashboard({
   initial,
   serverNow,
@@ -69,10 +69,11 @@ export default function Dashboard({
   }, [refetch]);
 
   return (
-    <AppFrame page="personal" now={now} sourceError={data.sourceError} onSynced={refetch}>
+    <AppFrame page="hoy" now={now} sourceError={data.sourceError} onSynced={refetch}>
       <Greeting data={data} now={now} />
 
-      <div className="grid grid-personal">
+      <div className="grid grid-hoy">
+        <DailyRoutineCard routine={data.routine} checks={data.routineChecks} now={now} onChanged={refetch} />
         <CalendarCard
           events={data.events}
           now={now}
@@ -81,8 +82,6 @@ export default function Dashboard({
         />
         <TasksCard tasks={data.tasks} onChanged={refetch} />
         <InboxCard inbox={data.inbox} settings={data.settings} />
-        <MovementCard movement={data.movement} />
-        <NutritionCard initialMeals={data.meals} daysLogged30={data.mealDaysLogged30} />
         <TimeBarCard events={data.events} selectedOffset={selectedOffset} now={now} />
       </div>
     </AppFrame>

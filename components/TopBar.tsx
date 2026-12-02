@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { SyncServiceStatus, SyncStatus } from "@/lib/types";
 
-export type PageKey = "personal" | "rutina" | "dam";
+export type PageKey = "hoy" | "salud" | "dam";
 
 interface Props {
   page: PageKey;
@@ -62,11 +62,11 @@ export default function TopBar({ page, now, sync }: Props) {
           <span className="dot"></span>
           <span className="crumb">juanfher</span>
           <nav className="tabs" aria-label="Páginas">
-            <Link href="/" className={`tab${page === "personal" ? " active" : ""}`}>
-              Personal
+            <Link href="/" className={`tab${page === "hoy" ? " active" : ""}`}>
+              Hoy
             </Link>
-            <Link href="/rutina" className={`tab${page === "rutina" ? " active" : ""}`}>
-              Rutina
+            <Link href="/salud" className={`tab${page === "salud" ? " active" : ""}`}>
+              Salud
             </Link>
             <Link href="/dam" className={`tab${page === "dam" ? " active" : ""}`}>
               DAM

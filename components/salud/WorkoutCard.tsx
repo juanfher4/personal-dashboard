@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { HabitEntry, WorkoutExercise } from "@/lib/types";
 import { isoWeekdayYmd } from "@/lib/dates";
-import { DOW_LONG, DOW_SHORT, WORKOUT_DAYS, nextWorkout, postRutina } from "@/lib/rutina";
+import { DOW_LONG, DOW_SHORT, WORKOUT_DAYS, nextWorkout, postSalud } from "@/lib/rutina";
 
 interface Props {
   workout: WorkoutExercise[];
@@ -33,8 +33,8 @@ export default function WorkoutCard({ workout, habits, today, onChanged }: Props
     setSaving(true);
     try {
       await Promise.all([
-        postRutina({ action: "save_habit", day: today, exercise: true }),
-        postRutina({ action: "toggle_routine", id: "entreno", checked: true }),
+        postSalud({ action: "save_habit", day: today, exercise: true }),
+        postSalud({ action: "toggle_routine", id: "entreno", checked: true }),
       ]);
       onChanged();
       setOpen(false);
@@ -53,7 +53,7 @@ export default function WorkoutCard({ workout, habits, today, onChanged }: Props
 
   return (
     <>
-      <section className="card" data-cat="habits" style={{ gridArea: "train" }}>
+      <section id="entreno" className="card" data-cat="habits" style={{ gridArea: "train" }}>
         <div className="card-head">
           <div className="card-title">
             <span className="pill"></span> Entrenamiento <span className="num">· L · X · V</span>

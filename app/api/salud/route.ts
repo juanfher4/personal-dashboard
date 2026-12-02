@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
 import { getServerSupabase } from "@/lib/supabase/server";
-import { loadRutinaData } from "@/lib/rutinaData";
+import { loadSaludData } from "@/lib/saludData";
 import { routineDay, SHOP_CATEGORIES } from "@/lib/rutina";
+import { todayInTz } from "@/lib/dates";
 import { assertSameOrigin } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Página Rutina. Protegido por el middleware de contraseña.
-//   GET                                                      -> RutinaData
-//   POST { action: "toggle_routine", id, checked }           (día de hoy)
+// Pestaña Salud (y el horario diario de la pestaña Hoy). Protegido por el middleware.
+//   GET                                                      -> SaludData
+//   POST { action: "toggle_routine", id, checked }           (horario diario, hoy)
 //   POST { action: "reset_routine" }                         (desmarca todo hoy)
+//   POST { action: "save_movement", steps?, exercise_min?, distance_km? }  (hoy, manual)
 //   POST { action: "add_shop", name, category }
 //   POST { action: "toggle_shop", id, needed }
 //   POST { action: "delete_shop", id }
@@ -19,7 +21,7 @@ export const dynamic = "force-dynamic";
 //   POST { action: "delete_habit", day }
 
 export async function GET() {
-  const data = await loadRutinaData();
+  const data = await loadSaludData();
   return NextResponse.json(data, { headers: { "cache-control": "no-store" } });
 }
 
@@ -60,6 +62,27 @@ export async function POST(req: Request) {
 
       case "reset_routine": {
         const { error } = await sb.from("routine_checks").delete().eq("day", routineDay());
+        if (error) throw new Error(error.message);
+        return ok();
+      }
+
+      // ---------- Movimiento (manual hasta conectar Strava) ----------
+      case "save_movement": {
+        const fields: Record<string, number> = {};
+        const limits: Record<string, [number, number]> = {
+          steps: [0, 200_000],
+          exercise_min: [0, 1440],
+          distance_km: [0, 500],
+        };
+        for (const [k, [min, max]] of Object.entries(limits)) {
+          const raw = body[k];
+          if (raw === undefined || raw === null || raw === "") continue;
+          const n = Number(raw);
+          if (!Number.isFinite(n) || n < min || n > max) return bad(`${k} no válido`);
+          fields[k] = k === "distance_km" ? Math.round(n * 10) / 10 : Math.round(n);
+        }
+        if (!Object.keys(fields).length) return bad("nada que guardar");
+        const { error } = await sb.from("movement").upsert({ day: todayInTz(), ...fields }, { onConflict: "day" });
         if (error) throw new Error(error.message);
         return ok();
       }

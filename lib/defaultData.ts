@@ -43,6 +43,19 @@ export const defaultData: DashboardData = {
   meals: [],
   mealDaysLogged30: 0,
 
+  // Horario diario (igual que la migración 0009).
+  routine: [
+    { id: "arriba", time_label: "08:30/09:00", start_time: "08:30", title: "Arriba + Desayuno", note: null, sort_order: 1 },
+    { id: "estudio", time_label: "09:30", start_time: "09:30", title: "ESTUDIO", note: "2h", sort_order: 2 },
+    { id: "entreno", time_label: "11:30", start_time: "11:30", title: "ENTRENAMIENTO", note: null, sort_order: 3 },
+    { id: "almuerzo", time_label: "13:30", start_time: "13:30", title: "Cocinar y Almorzar", note: null, sort_order: 4 },
+    { id: "clases", time_label: "16:00", start_time: "16:00", title: "Clases Ciclo", note: null, sort_order: 5 },
+    { id: "cena", time_label: "22:00", start_time: "22:00", title: "Cena", note: null, sort_order: 6 },
+    { id: "lectura", time_label: "23:30", start_time: "23:30", title: "LECTURA", note: "Sin pantalla", sort_order: 7 },
+    { id: "dormir", time_label: "00:00/00:30", start_time: "00:00", title: "A dormir", note: null, sort_order: 8 },
+  ],
+  routineChecks: [],
+
   nutrition: {
     id: "default",
     kcal_goal: 2200,

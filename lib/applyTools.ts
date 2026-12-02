@@ -167,7 +167,7 @@ export async function applyTool(
       return `actividad actualizada: ${Object.keys(fields).join(", ")}`;
     }
 
-    // ---------- Página Rutina ----------
+    // ---------- Pestañas Hoy y Salud ----------
     case "check_routine": {
       const q = String(input.query ?? "").trim();
       const { data: items, error: e1 } = await sb.from("routine_items").select("id,title").eq("active", true);

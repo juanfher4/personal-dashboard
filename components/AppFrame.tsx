@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { SyncStatus } from "@/lib/types";
 import TopBar, { type PageKey } from "./TopBar";
 
+/** Por debajo de este ancho se usa el diseño móvil (igual que el @media de app/mobile.css). */
+const MOBILE_MAX = 768;
+
 interface Props {
   page: PageKey;
   now: Date;
@@ -23,10 +26,16 @@ export default function AppFrame({ page, now, sourceError, onSynced, focusMode, 
 
   // Scale the 1440px canvas to fill the viewport width, then size its height so
   // the grid stretches to fill the rest — full-bleed, no letterboxing.
+  // En móvil (< 768 px) no se escala: el CSS pasa a una columna con scroll normal.
   useEffect(() => {
     const fit = () => {
       const el = appRef.current;
       if (!el) return;
+      if (window.innerWidth < MOBILE_MAX) {
+        el.style.removeProperty("--app-scale");
+        el.style.height = "";
+        return;
+      }
       const s = window.innerWidth / 1440;
       el.style.setProperty("--app-scale", String(s));
       el.style.height = `${window.innerHeight / s}px`;
@@ -78,7 +87,7 @@ export default function AppFrame({ page, now, sourceError, onSynced, focusMode, 
         {children}
         <div className="footline">
           <span>juanfher · DASHBOARD</span>
-          <span>{page === "dam" ? "2º DAM · IES H. LANZ · GRANADA" : page === "rutina" ? "RUTINA · HÁBITOS" : "DÍA A DÍA"}</span>
+          <span>{page === "dam" ? "2º DAM · IES H. LANZ · GRANADA" : page === "salud" ? "SALUD · HÁBITOS" : "DÍA A DÍA"}</span>
         </div>
       </div>
     </div>

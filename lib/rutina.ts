@@ -74,8 +74,8 @@ export function currentRoutineId(items: RoutineItem[], now: Date): string | null
   return cur;
 }
 
-export const postRutina = async (body: Record<string, unknown>) => {
-  const res = await fetch("/api/rutina", {
+export const postSalud = async (body: Record<string, unknown>) => {
+  const res = await fetch("/api/salud", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),

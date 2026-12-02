@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./juanfher.css";
-import "./rutina.css";
+import "./salud.css";
+import "./mobile.css";
 
 export const metadata: Metadata = {
   title: "juanfher · Dashboard",

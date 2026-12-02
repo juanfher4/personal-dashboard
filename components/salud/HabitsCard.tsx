@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { HabitEntry } from "@/lib/types";
 import { addDaysYmd, isoWeekdayYmd } from "@/lib/dates";
-import { CIG_BASE, DOW_LONG, fmtEur, habitSavings, postRutina, streak } from "@/lib/rutina";
+import { CIG_BASE, DOW_LONG, fmtEur, habitSavings, postSalud, streak } from "@/lib/rutina";
 
 interface Props {
   habits: HabitEntry[];
@@ -28,6 +28,8 @@ export default function HabitsCard({ habits, today, onChanged }: Props) {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Móvil: la tabla se pliega a 7 días ("Ver más" la despliega). En escritorio se ve entera.
+  const [showAll, setShowAll] = useState(false);
 
   // Al llegar datos nuevos, refresca el formulario si no lo estás editando.
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function HabitsCard({ habits, today, onChanged }: Props) {
     setSaving(true);
     setError(null);
     try {
-      await postRutina({ action: "save_habit", ...form });
+      await postSalud({ action: "save_habit", ...form });
       setDirty(false);
       onChanged();
     } catch (err) {
@@ -72,13 +74,18 @@ export default function HabitsCard({ habits, today, onChanged }: Props) {
 
   const remove = async (day: string) => {
     if (!window.confirm(`¿Borrar el registro del ${fmtDay(day)}?`)) return;
-    await postRutina({ action: "delete_habit", day }).catch(() => {});
+    await postSalud({ action: "delete_habit", day }).catch(() => {});
     if (day === form.day) setDirty(false);
     onChanged();
   };
 
   return (
-    <section className="card" data-cat="inbox" style={{ gridArea: "vicio" }}>
+    <section
+      id="vicio"
+      className={`card vicio-card${showAll ? " show-all" : ""}`}
+      data-cat="inbox"
+      style={{ gridArea: "vicio" }}
+    >
       <div className="card-head">
         <div className="card-title">
           <span className="pill"></span> Vicio <span className="num">· {habits.length} días</span>
@@ -170,8 +177,19 @@ export default function HabitsCard({ habits, today, onChanged }: Props) {
             </tr>
           </thead>
           <tbody>
-            {habits.map((h) => (
-              <tr key={h.day} className={h.day === form.day ? "sel" : ""} onClick={() => pick(h.day)} title="Editar este día">
+            {habits.map((h, i) => (
+              <tr
+                key={h.day}
+                className={`${h.day === form.day ? "sel" : ""}${i >= 7 ? " extra" : ""}`}
+                onClick={() => {
+                  pick(h.day);
+                  // En el móvil el formulario está arriba de la tarjeta: sube hasta él.
+                  if (window.matchMedia("(max-width: 767px)").matches) {
+                    document.getElementById("vicio")?.scrollIntoView({ behavior: "smooth" });
+                  }
+                }}
+                title="Editar este día"
+              >
                 <td>{fmtDay(h.day)}</td>
                 <td className="cap">{DOW_LONG[isoWeekdayYmd(h.day) - 1]}</td>
                 <td className={h.alcohol ? "neg" : "dim"}>{h.alcohol ? "Sí" : "No"}</td>
@@ -203,6 +221,11 @@ export default function HabitsCard({ habits, today, onChanged }: Props) {
           </tbody>
         </table>
       </div>
+      {habits.length > 7 && (
+        <button className="btn vicio-more" type="button" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? "Ver solo 7 días" : `Ver más (${habits.length - 7} días)`}
+        </button>
+      )}
     </section>
   );
 }

@@ -78,6 +78,7 @@ export default function NutritionCard({ initialMeals, daysLogged30 }: Props) {
 
   return (
     <section
+      id="comidas"
       className="card"
       data-cat="habits"
       style={{ gridArea: "nutr", "--accent": "oklch(0.74 0.14 150)" } as React.CSSProperties}
