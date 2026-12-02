@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { todayInTz } from "./dates";
+import { addDaysYmd, todayInTz } from "./dates";
+import { routineDay } from "./rutina";
+
+// Escapa % _ \ para usar un texto literal dentro de ilike.
+const likeEscape = (s: string) => s.replace(/[%_\\]/g, "\\$&");
 
 // Applies a Claude tool call to Supabase. Returns a short result string fed back
 // to Claude (and used for the Telegram confirmation). Uses the service-role client.
@@ -161,6 +165,83 @@ export async function applyTool(
         .upsert({ day, ...fields }, { onConflict: "day" });
       if (error) throw new Error(error.message);
       return `actividad actualizada: ${Object.keys(fields).join(", ")}`;
+    }
+
+    // ---------- Página Rutina ----------
+    case "check_routine": {
+      const q = String(input.query ?? "").trim();
+      const { data: items, error: e1 } = await sb.from("routine_items").select("id,title").eq("active", true);
+      if (e1) throw new Error(e1.message);
+      const norm = (x: string) => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+      const item = (items ?? []).find((i) => norm(i.title).includes(norm(q)) || i.id === norm(q));
+      if (!item) return `no encontré el bloque "${q}" en el horario`;
+      const day = routineDay();
+      const done = input.done === undefined ? true : Boolean(input.done);
+      const { error } = done
+        ? await sb.from("routine_checks").upsert({ day, item_id: item.id }, { onConflict: "day,item_id" })
+        : await sb.from("routine_checks").delete().eq("day", day).eq("item_id", item.id);
+      if (error) throw new Error(error.message);
+      return `${done ? "marcado" : "desmarcado"} en el horario: ${item.title}`;
+    }
+
+    case "add_shopping": {
+      const name = String(input.name ?? "").trim().slice(0, 80);
+      const category = String(input.category ?? "varios");
+      if (!name) return "falta el producto";
+      const { data: dup } = await sb
+        .from("shopping_items")
+        .select("id,name")
+        .ilike("name", likeEscape(name))
+        .limit(1)
+        .maybeSingle();
+      const { error } = dup
+        ? await sb.from("shopping_items").update({ needed: true }).eq("id", dup.id)
+        : await sb.from("shopping_items").insert({ name, category, needed: true, sort_order: 1000 });
+      if (error) throw new Error(error.message);
+      return `en la lista de la compra: ${dup?.name ?? name}`;
+    }
+
+    case "mark_shopping": {
+      if (input.clear_all) {
+        const { error } = await sb.from("shopping_items").update({ needed: false }).eq("needed", true);
+        if (error) throw new Error(error.message);
+        return "lista de la compra desmarcada";
+      }
+      const q = String(input.name_query ?? "").trim();
+      if (!q) return "falta el producto";
+      const { data: match } = await sb
+        .from("shopping_items")
+        .select("id,name")
+        .ilike("name", `%${likeEscape(q)}%`)
+        .limit(1)
+        .maybeSingle();
+      if (!match) return `no encontré "${q}" en la lista de la compra (usa add_shopping para añadirlo)`;
+      const needed = input.needed === undefined ? true : Boolean(input.needed);
+      const { error } = await sb.from("shopping_items").update({ needed }).eq("id", match.id);
+      if (error) throw new Error(error.message);
+      return `${match.name}: ${needed ? "por comprar" : "desmarcado"}`;
+    }
+
+    case "log_habits": {
+      const offset = Math.min(0, Math.round(Number(input.day_offset ?? 0)) || 0);
+      const day = addDaysYmd(todayInTz(), offset);
+      const row: Record<string, unknown> = { day, updated_at: new Date().toISOString() };
+      if (input.alcohol !== undefined) row.alcohol = Boolean(input.alcohol);
+      if (input.exercise !== undefined) row.exercise = Boolean(input.exercise);
+      if (input.cigarettes !== undefined) {
+        row.cigarettes = Math.max(0, Math.round(Number(input.cigarettes)) || 0);
+      } else if (input.cigarettes_add !== undefined) {
+        const { data: cur } = await sb.from("habit_log").select("cigarettes").eq("day", day).maybeSingle();
+        row.cigarettes = Math.max(0, ((cur?.cigarettes as number | null) ?? 0) + (Math.round(Number(input.cigarettes_add)) || 0));
+      }
+      if (Object.keys(row).length <= 2) return "no hay nada que apuntar en el tracker";
+      const { data, error } = await sb
+        .from("habit_log")
+        .upsert(row, { onConflict: "day" })
+        .select("cigarettes,savings")
+        .single();
+      if (error) throw new Error(error.message);
+      return `tracker ${day} actualizado (cigarros: ${data.cigarettes ?? "—"}, ahorro: ${Number(data.savings).toFixed(2)} €)`;
     }
 
     default:

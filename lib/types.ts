@@ -220,3 +220,59 @@ export interface DamData {
   source: "supabase" | "default";
   sourceError?: string | null;
 }
+
+// ---------- Rutina (horario diario, entreno, compra, vicio) ----------
+
+export interface RoutineItem {
+  id: string;
+  time_label: string; // "08:30/09:00"
+  start_time: string; // "HH:MM"
+  title: string;
+  note: string | null;
+  sort_order: number;
+}
+
+export interface RoutineCheck {
+  day: string; // "YYYY-MM-DD"
+  item_id: string;
+}
+
+export interface WorkoutExercise {
+  id: string;
+  name: string;
+  sets: number;
+  reps: string;
+  note: string | null;
+  sort_order: number;
+}
+
+export type ShopCategory = "proteinas" | "hidratos" | "fruta_verdura" | "varios";
+
+export interface ShopItem {
+  id: string;
+  category: ShopCategory;
+  name: string;
+  needed: boolean;
+  sort_order: number;
+}
+
+export interface HabitEntry {
+  day: string; // "YYYY-MM-DD"
+  alcohol: boolean;
+  exercise: boolean;
+  cigarettes: number | null;
+  savings: number; // € (calculado en la BD)
+}
+
+export interface RutinaData {
+  routine: RoutineItem[];
+  /** Bloques marcados en los últimos 7 días (incluido hoy). */
+  checks: RoutineCheck[];
+  workout: WorkoutExercise[];
+  shopping: ShopItem[];
+  /** Historial completo del tracker, del más reciente al más antiguo. */
+  habits: HabitEntry[];
+  today: string;
+  source: "supabase" | "default";
+  sourceError?: string | null;
+}

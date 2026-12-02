@@ -78,7 +78,7 @@ export default function AppFrame({ page, now, sourceError, onSynced, focusMode, 
         {children}
         <div className="footline">
           <span>juanfher · DASHBOARD</span>
-          <span>{page === "dam" ? "2º DAM · IES H. LANZ · GRANADA" : "DÍA A DÍA"}</span>
+          <span>{page === "dam" ? "2º DAM · IES H. LANZ · GRANADA" : page === "rutina" ? "RUTINA · HÁBITOS" : "DÍA A DÍA"}</span>
         </div>
       </div>
     </div>

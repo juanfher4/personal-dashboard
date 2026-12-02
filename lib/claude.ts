@@ -110,6 +110,64 @@ export const DASHBOARD_TOOLS: DashboardTool[] = [
       },
     },
   },
+  // ---- Página Rutina ----
+  {
+    name: "check_routine",
+    description:
+      "Marca (o desmarca) un bloque del horario diario de hoy. Bloques: Arriba + Desayuno, " +
+      "ESTUDIO, ENTRENAMIENTO, Cocinar y Almorzar, Clases Ciclo, Cena, LECTURA, A dormir.",
+    input_schema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Parte del nombre del bloque, p. ej. 'estudio', 'cena'." },
+        done: { type: "boolean", description: "true = marcar (por defecto), false = desmarcar." },
+      },
+      required: ["query"],
+    },
+  },
+  {
+    name: "add_shopping",
+    description:
+      "Añade un producto a la lista de la compra y lo marca como 'por comprar'. Si ya existe, solo lo marca.",
+    input_schema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Producto, con mayúscula inicial: 'Leche', 'Papel váter'." },
+        category: { type: "string", enum: ["proteinas", "hidratos", "fruta_verdura", "varios"] },
+      },
+      required: ["name", "category"],
+    },
+  },
+  {
+    name: "mark_shopping",
+    description:
+      "Marca un producto existente de la lista como 'por comprar' (needed=true) o como comprado / ya no " +
+      "hace falta (needed=false). clear_all=true desmarca toda la lista tras hacer la compra.",
+    input_schema: {
+      type: "object",
+      properties: {
+        name_query: { type: "string" },
+        needed: { type: "boolean" },
+        clear_all: { type: "boolean" },
+      },
+    },
+  },
+  {
+    name: "log_habits",
+    description:
+      "Apunta el tracker 'Vicio' de un día: alcohol (sí/no), ejercicio (sí/no) y cigarros. Solo los campos " +
+      "que diga el usuario. cigarettes = total del día; cigarettes_add = sumar al total ('me he fumado uno').",
+    input_schema: {
+      type: "object",
+      properties: {
+        day_offset: { type: "integer", description: "0 = hoy (por defecto), -1 = ayer …" },
+        alcohol: { type: "boolean" },
+        exercise: { type: "boolean" },
+        cigarettes: { type: "integer", description: "Total de cigarros del día." },
+        cigarettes_add: { type: "integer", description: "Cigarros a sumar al total del día." },
+      },
+    },
+  },
 ];
 
 const SYSTEM = `Eres el asistente de un panel personal ("juanfher"). El usuario te envía
@@ -122,6 +180,10 @@ Reglas:
 - Para fechas relativas usa day_offset (0 hoy, 1 mañana, …).
 - Al registrar una comida (log_meal) NO estimes calorías ni macros (el usuario no las
   cuenta): guarda solo qué comió, con cantidades si las menciona, y el tipo de comida.
+- Página "Rutina": horario diario (check_routine), lista de la compra (add_shopping,
+  mark_shopping) y tracker "Vicio" de alcohol/ejercicio/cigarros (log_habits). El ahorro
+  se calcula solo; no lo calcules tú. Si dice que ha entrenado, usa log_habits con
+  exercise=true y check_routine "entrenamiento".
 - Si el usuario no da prioridad de tarea, usa "normal" y featured=true si parece importante.
 - Si el mensaje no implica ningún cambio, responde brevemente sin usar herramientas.
 - Tras aplicar los cambios, responde en español de forma muy breve confirmando qué hiciste.`;
